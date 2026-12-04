@@ -148,11 +148,15 @@ function CL:Update(shouldRunImmediately)
             if CL.frame.itemTexts[groupId] then CL:HideItemGroup(groupId) end
         else
             local itemName = C_Item.GetItemNameByID(itemId)
+            local groupName = itemGroup.name
+            local label = (CL.fullItemNames and itemName)
+                or (groupName ~= "" and groupName)
+                or itemName
             local r, g, b = CL:HexToRGB(itemGroup.color)
             local itemCount = 0
 
             -- Prevent LUA error if our item isn't in cache yet, re-try in a second
-            if not ((itemGroup and itemGroup.name) or itemName) then
+            if not label then
                 CL:VPrint(
                     "CL: Item not cached, no name found for itemId: " .. itemId
                 )
@@ -184,23 +188,14 @@ function CL:Update(shouldRunImmediately)
                 CL.frame.itemTexts[groupId].left:SetTextColor(r, g, b, 1)
             end
 
-            local itemNameText = ((itemGroup and itemGroup.name) or itemName)
-            local fullItemNameText = itemName
-            local itemCountText = itemCount
-
-            -- Update text for low vs out of an item
             if itemCount == 0 then
-                itemNameText = ("Out of " .. itemNameText)
+                label = "Out of " .. label
             else
-                itemNameText = (itemNameText .. " Low")
+                label = label .. " Low"
             end
 
-            -- Check if `/cl f` was run and replace with full text value if so
-            itemNameText = (CL.fullItemNames and fullItemNameText)
-                or itemNameText
-
-            CL.frame.itemTexts[groupId].right:SetText(itemNameText)
-            CL.frame.itemTexts[groupId].left:SetText(itemCountText)
+            CL.frame.itemTexts[groupId].right:SetText(label)
+            CL.frame.itemTexts[groupId].left:SetText(itemCount)
 
             -- Show if there are less than the threshold of items
             if itemCount < itemGroup.threshold then
