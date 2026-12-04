@@ -83,6 +83,8 @@ Accessible via the WoW Settings menu under **"Consumables List"**:
 
 With **EllesmereUI** enabled, type `/unlock`, drag **Consumables List**, then choose **Save & Exit**. You can move the list even when it is hidden outside a city.
 
+On first use, EllesmereUI starts the list at the saved position for your active Blizzard Edit Mode layout. If that layout has no saved position, the list starts at its default. Updating never replaces a position you already saved in EllesmereUI.
+
 Without EllesmereUI Unlock Mode, drag the list in **Blizzard Edit Mode** (`/editmode`). Each Blizzard layout keeps its own position, separate from the EllesmereUI position. Disabling EllesmereUI restores the position for your active Blizzard layout.
 
 ## Libraries

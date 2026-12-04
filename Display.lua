@@ -278,8 +278,42 @@ CL.frame:SetMovable(true)
 CL.frame:SetDontSavePosition(true)
 CL.frame:SetUserPlaced(false)
 CL.frame:SetClampedToScreen(true)
-applyPosition(DEFAULT_POSITION)
 CL.frame:Hide()
+
+local function initializeEUIPosition(onReady)
+    local db = ConsumablesListDB
+    local positions = db.positions
+
+    local function finish(legacyPosition)
+        if type(legacyPosition) == "table" and legacyPosition.point then
+            local position = CopyTable(legacyPosition)
+            position.relPoint = position.relPoint or position.point
+            db.euiPosition = position
+        end
+
+        -- A later reset in Unlock Mode must stay reset across reloads.
+        db.euiPositionInitialized = true
+        onReady()
+    end
+
+    if
+        db.euiPositionInitialized
+        or db.euiPosition
+        or type(positions) ~= "table"
+        or not next(positions)
+    then
+        finish()
+        return
+    end
+
+    -- LibEditMode replays a known layout or supplies its name later at login.
+    -- Observe the old layout without registering a second mover.
+    LibStub("LibEditMode"):RegisterCallback("layout", function(layoutName)
+        if not layoutName or db.euiPositionInitialized then return end
+
+        finish(positions[layoutName])
+    end)
+end
 
 local function registerEllesmereUI()
     if not C_AddOns.IsAddOnLoaded("EllesmereUI") then return false end
@@ -341,8 +375,11 @@ local function registerEllesmereUI()
         applyPos = applySavedPosition,
     })
 
-    applySavedPosition()
-    eui:RegisterUnlockElements({ element }, ADDON_NAME)
+    initializeEUIPosition(function()
+        applySavedPosition()
+        eui:RegisterUnlockElements({ element }, ADDON_NAME)
+    end)
+
     return true
 end
 
@@ -372,6 +409,7 @@ local function initializeEditMode()
 
     local LibEditMode = LibStub("LibEditMode")
     ConsumablesListDB.positions = ConsumablesListDB.positions or {}
+    applyPosition(DEFAULT_POSITION)
     LibEditMode:AddFrame(
         CL.frame,
         OnPositionChanged,
