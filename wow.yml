@@ -9,6 +9,7 @@ globals:
     Auctionator: { any: true }
 
     # Blizzard APIs, frames and UI globals used by the addon.
+    C_AddOns: { any: true }
     C_Container: { any: true }
     C_Item: { any: true }
     C_Timer: { any: true }

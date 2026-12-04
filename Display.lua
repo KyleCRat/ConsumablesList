@@ -257,6 +257,7 @@ end
 --- Frame Initialization
 -------------------------------------------------------------------------------
 
+local HUD_LABEL = "Consumables List"
 local DEFAULT_POSITION = { point = "BOTTOMLEFT", x = 20, y = 200 }
 
 local function applyPosition(position)
@@ -264,7 +265,7 @@ local function applyPosition(position)
     CL.frame:SetPoint(
         position.point,
         UIParent,
-        position.point,
+        position.relPoint or position.point,
         position.x,
         position.y
     )
@@ -280,8 +281,70 @@ CL.frame:SetClampedToScreen(true)
 applyPosition(DEFAULT_POSITION)
 CL.frame:Hide()
 
--- LibEditMode integration
-local LibEditMode = LibStub("LibEditMode")
+local function registerEllesmereUI()
+    if not C_AddOns.IsAddOnLoaded("EllesmereUI") then return false end
+
+    local eui = _G.EllesmereUI
+
+    if not (eui and eui.MakeUnlockElement and eui.RegisterUnlockElements) then
+        return false
+    end
+
+    local function applySavedPosition()
+        applyPosition(ConsumablesListDB.euiPosition or DEFAULT_POSITION)
+    end
+
+    local element = eui.MakeUnlockElement({
+        key = "ConsumablesList_HUD",
+        label = HUD_LABEL,
+        group = HUD_LABEL,
+        order = 1,
+        noResize = true,
+
+        getFrame = function()
+            return CL.frame
+        end,
+
+        getSize = function()
+            return CL.frame:GetSize()
+        end,
+
+        isHidden = function()
+            -- Keep the mover available when gameplay rules hide the HUD.
+            return not ConsumablesListDB.settings.enabled
+        end,
+
+        savePos = function(_, point, relPoint, x, y)
+            ConsumablesListDB.euiPosition = {
+                point = point,
+                relPoint = relPoint or point,
+                x = x,
+                y = y,
+            }
+
+            -- Unlock Mode places the live frame itself while it is open.
+            if not (eui.IsUnlockModeActive and eui:IsUnlockModeActive()) then
+                applySavedPosition()
+            end
+        end,
+
+        loadPos = function()
+            local position = ConsumablesListDB.euiPosition
+            return position and CopyTable(position)
+        end,
+
+        clearPos = function()
+            ConsumablesListDB.euiPosition = nil
+            applySavedPosition()
+        end,
+
+        applyPos = applySavedPosition,
+    })
+
+    applySavedPosition()
+    eui:RegisterUnlockElements({ element }, ADDON_NAME)
+    return true
+end
 
 local function OnPositionChanged(_frame, layoutName, point, x, y)
     if not layoutName then return end
@@ -305,12 +368,15 @@ local function copyLayoutPosition(sourceName, targetName)
 end
 
 local function initializeEditMode()
+    if registerEllesmereUI() then return end
+
+    local LibEditMode = LibStub("LibEditMode")
     ConsumablesListDB.positions = ConsumablesListDB.positions or {}
     LibEditMode:AddFrame(
         CL.frame,
         OnPositionChanged,
         DEFAULT_POSITION,
-        "Consumables List"
+        HUD_LABEL
     )
     LibEditMode:RegisterCallback("rename", copyLayoutPosition)
 

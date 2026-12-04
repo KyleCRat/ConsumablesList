@@ -6,6 +6,7 @@
 ## Category: Consumables
 ## IconTexture: Interface\AddOns\ConsumablesList\CLIcon.tga
 ## SavedVariables: ConsumablesListDB
+## OptionalDeps: EllesmereUI
 
 Libs\LibEditMode\LibStub\LibStub.lua
 Libs\LibEditMode\embed.xml

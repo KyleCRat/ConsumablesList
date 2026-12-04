@@ -81,9 +81,11 @@ Accessible via the WoW Settings menu under **"Consumables List"**:
 
 ## Frame Positioning
 
-The frame integrates with WoW's **Edit Mode**. Enter Edit Mode (/editmode) to drag the Consumables List frame to your preferred position. Positions are saved per Edit Mode layout.
+With **EllesmereUI** enabled, type `/unlock`, drag **Consumables List**, then choose **Save & Exit**. You can move the list even when it is hidden outside a city.
+
+Without EllesmereUI Unlock Mode, drag the list in **Blizzard Edit Mode** (`/editmode`). Each Blizzard layout keeps its own position, separate from the EllesmereUI position. Disabling EllesmereUI restores the position for your active Blizzard layout.
 
 ## Libraries
 
-- **LibEditMode** — Edit Mode frame positioning integration
+- **LibEditMode** — Blizzard Edit Mode positioning when EllesmereUI Unlock Mode is unavailable
 - **LibSharedMedia-3.0** — Font selection support
