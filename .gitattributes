@@ -11,3 +11,6 @@
 *.yaml text eol=lf
 .pkgmeta text eol=lf
 LICENSE text eol=lf
+
+# The upstream release changelog uses Markdown hard line breaks.
+Libs/LibEditMode/CHANGELOG.md whitespace=-blank-at-eol

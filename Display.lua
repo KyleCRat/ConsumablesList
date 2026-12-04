@@ -257,42 +257,70 @@ end
 --- Frame Initialization
 -------------------------------------------------------------------------------
 
+local DEFAULT_POSITION = { point = "BOTTOMLEFT", x = 20, y = 200 }
+
+local function applyPosition(position)
+    CL.frame:ClearAllPoints()
+    CL.frame:SetPoint(
+        position.point,
+        UIParent,
+        position.point,
+        position.x,
+        position.y
+    )
+end
+
 -- Create the main frame
 CL.frame = CreateFrame("Frame", "ConsumablesListFrame", UIParent)
 CL.frame:SetSize(frameWidth, 1)
-CL.frame:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", 20, 200)
 CL.frame:SetMovable(true)
+CL.frame:SetDontSavePosition(true)
+CL.frame:SetUserPlaced(false)
 CL.frame:SetClampedToScreen(true)
+applyPosition(DEFAULT_POSITION)
 CL.frame:Hide()
 
 -- LibEditMode integration
 local LibEditMode = LibStub("LibEditMode")
 
 local function OnPositionChanged(_frame, layoutName, point, x, y)
-    if not ConsumablesListDB then return end
-    if not ConsumablesListDB.positions then ConsumablesListDB.positions = {} end
+    if not layoutName then return end
 
     ConsumablesListDB.positions[layoutName] = { point = point, x = x, y = y }
 end
 
 local function OnLayoutChanged(layoutName)
-    if not ConsumablesListDB or not ConsumablesListDB.positions then return end
+    if not layoutName then return end
 
-    local pos = ConsumablesListDB.positions[layoutName]
+    applyPosition(ConsumablesListDB.positions[layoutName] or DEFAULT_POSITION)
+end
 
-    if pos then
-        CL.frame:ClearAllPoints()
-        CL.frame:SetPoint(pos.point, UIParent, pos.point, pos.x, pos.y)
+local function copyLayoutPosition(sourceName, targetName)
+    -- Positions are account-wide. Another character can still use the old name.
+    local positions = ConsumablesListDB.positions
+
+    if positions[sourceName] and not positions[targetName] then
+        positions[targetName] = CopyTable(positions[sourceName])
     end
 end
 
-LibEditMode:AddFrame(
-    CL.frame,
-    OnPositionChanged,
-    { point = "BOTTOMLEFT", x = 20, y = 200 },
-    "Consumables List"
-)
-LibEditMode:RegisterCallback("layout", OnLayoutChanged)
+local function initializeEditMode()
+    ConsumablesListDB.positions = ConsumablesListDB.positions or {}
+    LibEditMode:AddFrame(
+        CL.frame,
+        OnPositionChanged,
+        DEFAULT_POSITION,
+        "Consumables List"
+    )
+    LibEditMode:RegisterCallback("rename", copyLayoutPosition)
+
+    LibEditMode:RegisterCallback("create", function(newName, _, sourceName)
+        copyLayoutPosition(sourceName, newName)
+    end)
+
+    -- Registration immediately replays a layout that was loaded before us.
+    LibEditMode:RegisterCallback("layout", OnLayoutChanged)
+end
 
 -- Set up custom font
 local FONT =
@@ -358,6 +386,7 @@ local function EventHandler(_, event, arg1)
 
             -- Sync runtime state from settings
             CL.fullItemNames = ConsumablesListDB.settings.useFullNames
+            initializeEditMode()
             CL:ApplyDisplaySettings()
             CL:RegisterSettings()
 

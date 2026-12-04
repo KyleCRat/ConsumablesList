@@ -1,4 +1,4 @@
-## Interface: 120100, 120105
+## Interface: 120100, 120105, 120107
 ## Title: Consumables List
 ## Notes: Text list of Consumables that shows when below set thresholds
 ## Author: Yvairel
@@ -7,8 +7,9 @@
 ## IconTexture: Interface\AddOns\ConsumablesList\CLIcon.tga
 ## SavedVariables: ConsumablesListDB
 
-Libs\LibEditMode\embed.xml
 Libs\LibEditMode\LibStub\LibStub.lua
+Libs\LibEditMode\embed.xml
+Libs\LibSharedMedia-3.0\CallbackHandler-1.0\CallbackHandler-1.0.lua
 Libs\LibSharedMedia-3.0\lib.xml
 
 Database.lua

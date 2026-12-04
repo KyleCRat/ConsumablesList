@@ -6,6 +6,10 @@ Use StyLua 2.5.2 and Selene 0.31.0 on the addon's Lua. The copies of
 LibEditMode and LibSharedMedia-3.0 under `Libs/` are maintained upstream
 and are excluded from both tools.
 
+LibEditMode is vendored from p3lim's [release 19](https://github.com/p3lim-wow/LibEditMode/releases/tag/19)
+(`b4816be`). Use the published archive, which includes LibStub. The addon
+TOC loads LibStub before LibEditMode and CallbackHandler before LibSharedMedia.
+
 Write Lua 5.1 with four spaces, UTF-8, LF and a final newline. Use the
 80-column wrapping guide. Keep nonempty functions, callbacks, loops and
 multi-branch conditionals multiline. A short single-branch conditional may

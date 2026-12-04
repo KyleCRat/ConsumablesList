@@ -621,7 +621,7 @@ function CL:RefreshBagPanel()
     local maxCols = math.floor(availableWidth / (ICON_SIZE + ICON_PADDING))
     local seenItems = {}
 
-    for bag = 0, 4 do
+    for bag = Enum.BagIndex.Backpack, Enum.BagIndex.ReagentBag do
         local numSlots = C_Container.GetContainerNumSlots(bag)
 
         for slot = 1, numSlots do
@@ -635,7 +635,8 @@ function CL:RefreshBagPanel()
                 local hasAnyFilter = next(activeBagFilters) ~= nil
 
                 if hasAnyFilter then
-                    local classID = select(12, C_Item.GetItemInfo(info.itemID))
+                    local classID =
+                        select(6, C_Item.GetItemInfoInstant(info.itemID))
 
                     if classID == nil or not activeBagFilters[classID] then
                         passesFilter = false
