@@ -1,7 +1,6 @@
 local ADDON_NAME, CL = ...
 CL.abbv = "CL"
 
-
 -------------------------------------------------------------------------------
 --- Configuration
 -------------------------------------------------------------------------------
@@ -9,9 +8,11 @@ CL.abbv = "CL"
 local addonColor = "00bf40bf"
 
 local LSM = LibStub("LibSharedMedia-3.0")
-LSM:Register("font", "PTSansNarrow-Bold",
-    "Interface\\AddOns\\ConsumablesList\\media\\fonts\\PTSansNarrow-Bold.ttf")
-
+LSM:Register(
+    "font",
+    "PTSansNarrow-Bold",
+    "Interface\\AddOns\\ConsumablesList\\media\\fonts\\PTSansNarrow-Bold.ttf"
+)
 
 -------------------------------------------------------------------------------
 --- Print Functions
@@ -27,11 +28,9 @@ function CL:VPrint(msg)
     print("|c" .. addonColor .. CL.abbv .. ":|r " .. msg)
 end
 
-
 -------------------------------------------------------------------------------
 --- Utility Functions
 -------------------------------------------------------------------------------
-
 
 function CL:HexToRGB(hex)
     hex = hex:gsub("#", "") -- Remove # if present
@@ -44,6 +43,7 @@ end
 
 function CL:GetSortedGroups()
     local sorted = {}
+
     for key, group in pairs(CL.db.itemGroups) do
         sorted[#sorted + 1] = { key = key, group = group }
     end
@@ -54,7 +54,6 @@ function CL:GetSortedGroups()
 
     return sorted
 end
-
 
 -------------------------------------------------------------------------------
 --- Toggle Functions

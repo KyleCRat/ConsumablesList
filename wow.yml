@@ -1,0 +1,44 @@
+base: lua51
+globals:
+    # SavedVariables and the slash command registered by this addon.
+    ConsumablesListDB: { any: true }
+    SLASH_CONSUMABLESLIST1: { property: full-write }
+
+    # Embedded library loader and optional Auctionator integration.
+    LibStub: { any: true }
+    Auctionator: { any: true }
+
+    # Blizzard APIs, frames and UI globals used by the addon.
+    C_Container: { any: true }
+    C_Item: { any: true }
+    C_Timer: { any: true }
+    C_TradeSkillUI: { any: true }
+    C_UnitAuras: { any: true }
+    ColorPickerFrame: { any: true }
+    ContinuableContainer: { any: true }
+    CopyTable: { any: true }
+    CreateFont: { any: true }
+    CreateFrame: { any: true }
+    CreateSettingsButtonInitializer: { any: true }
+    CreateSettingsListSectionHeaderInitializer: { any: true }
+    Enum: { any: true }
+    GameFontHighlight: { any: true }
+    GameTooltip: { any: true }
+    GetCursorPosition: { any: true }
+    hooksecurefunc: { any: true }
+    InCombatLockdown: { any: true }
+    IsInInstance: { any: true }
+    IsMounted: { any: true }
+    IsMouseButtonDown: { any: true }
+    IsResting: { any: true }
+    Item: { any: true }
+    MinimalSliderWithSteppersMixin: { any: true }
+    Settings: { any: true }
+    SlashCmdList: { any: true }
+    StaticPopup_Show: { any: true }
+    StaticPopupDialogs: { any: true }
+    strupper: { any: true }
+    time: { any: true }
+    UIParent: { any: true }
+    UnitIsDead: { any: true }
+    wipe: { any: true }

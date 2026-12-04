@@ -1,12 +1,10 @@
-local ADDON_NAME, CL = ...
-
+local _, CL = ...
 
 -------------------------------------------------------------------------------
 --- Widget Library
 -------------------------------------------------------------------------------
 
 CL.UI = {}
-
 
 -------------------------------------------------------------------------------
 --- Style Constants
@@ -44,7 +42,6 @@ CL.UI.CONTAINER_BACKDROP = {
     edgeSize = 10,
     insets = { left = 2, right = 2, top = 2, bottom = 2 },
 }
-
 
 -------------------------------------------------------------------------------
 --- Widget Constructors
@@ -154,28 +151,59 @@ function CL.UI.CreateScrollContainer(parent, width, height, x, y)
 
     -- Scroll frame inside container, leaving room for scrollbar on right
     local innerPadding = CONTAINER_PADDING + 1
-    local scroll = CreateFrame("ScrollFrame", nil, container, "UIPanelScrollFrameTemplate")
-    scroll:SetPoint("TOPLEFT", container, "TOPLEFT", innerPadding, -innerPadding)
-    scroll:SetPoint("BOTTOMRIGHT", container, "BOTTOMRIGHT", -(innerPadding + SCROLLBAR_WIDTH), innerPadding)
+    local scroll =
+        CreateFrame("ScrollFrame", nil, container, "UIPanelScrollFrameTemplate")
+    scroll:SetPoint(
+        "TOPLEFT",
+        container,
+        "TOPLEFT",
+        innerPadding,
+        -innerPadding
+    )
+    scroll:SetPoint(
+        "BOTTOMRIGHT",
+        container,
+        "BOTTOMRIGHT",
+        -(innerPadding + SCROLLBAR_WIDTH),
+        innerPadding
+    )
 
     -- Nudge the scrollbar left so it sits inside the container border
     local scrollbar = scroll.ScrollBar or _G[scroll:GetName() .. "ScrollBar"]
+
     if scrollbar then
         scrollbar:ClearAllPoints()
-        scrollbar:SetPoint("TOPRIGHT", container, "TOPRIGHT", -(innerPadding), -(innerPadding + 16))
-        scrollbar:SetPoint("BOTTOMRIGHT", container, "BOTTOMRIGHT", -(innerPadding), (innerPadding + 16))
+        scrollbar:SetPoint(
+            "TOPRIGHT",
+            container,
+            "TOPRIGHT",
+            -innerPadding,
+            -(innerPadding + 16)
+        )
+        scrollbar:SetPoint(
+            "BOTTOMRIGHT",
+            container,
+            "BOTTOMRIGHT",
+            -innerPadding,
+            (innerPadding + 16)
+        )
     end
 
     -- Consume mouse wheel on the container so it never falls through to game bindings
     container:EnableMouseWheel(true)
+
     container:SetScript("OnMouseWheel", function(_, delta)
-        local scrollbar = scroll.ScrollBar or _G[scroll:GetName() .. "ScrollBar"]
-        if scrollbar then
-            local current = scrollbar:GetValue()
-            local minVal, maxVal = scrollbar:GetMinMaxValues()
-            local step = scrollbar:GetValueStep() or (maxVal - minVal) / 10
-            local newVal = math.max(minVal, math.min(maxVal, current - (delta * step)))
-            scrollbar:SetValue(newVal)
+        local activeScrollbar = scroll.ScrollBar
+            or _G[scroll:GetName() .. "ScrollBar"]
+
+        if activeScrollbar then
+            local current = activeScrollbar:GetValue()
+            local minVal, maxVal = activeScrollbar:GetMinMaxValues()
+            local step = activeScrollbar:GetValueStep()
+                or (maxVal - minVal) / 10
+            local newVal =
+                math.max(minVal, math.min(maxVal, current - (delta * step)))
+            activeScrollbar:SetValue(newVal)
         end
     end)
 

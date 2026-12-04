@@ -1,5 +1,4 @@
-local ADDON_NAME, CL = ...
-
+local _, CL = ...
 
 -------------------------------------------------------------------------------
 --- Auctionator Integration
@@ -21,37 +20,31 @@ local function isAuctionable(itemId)
 end
 
 local function isAuctionatorAvailable()
-    return Auctionator and Auctionator.API and Auctionator.API.v1
+    return Auctionator
+        and Auctionator.API
+        and Auctionator.API.v1
         and Auctionator.API.v1.CreateShoppingList
         and Auctionator.API.v1.ConvertToSearchString
 end
 
-local function buildAndSubmitList()
-    local searchStrings = {}
+local function addGroupSearchStrings(searchStrings, group)
+    if not group.itemIds or #group.itemIds == 0 then return end
 
-    for _, entry in ipairs(CL:GetSortedGroups()) do
-        local group = entry.group
-        if not group.itemIds or #group.itemIds == 0 then
-            -- skip empty groups
-        else
+    local itemCount = 0
 
-        local itemCount = 0
-        for _, id in ipairs(group.itemIds) do
-            itemCount = itemCount + C_Item.GetItemCount(id, false)
-        end
+    for _, id in ipairs(group.itemIds) do
+        itemCount = itemCount + C_Item.GetItemCount(id, false)
+    end
 
-        local restockTo = group.restock or group.threshold
-        if itemCount >= restockTo then
-            -- skip groups at or above restock target
-        else
+    local restockTo = group.restock or group.threshold
+    if itemCount >= restockTo then return end
 
-        local needed = restockTo - itemCount
-        for _, id in ipairs(group.itemIds) do
-            local itemName = C_Item.GetItemNameByID(id)
-            if not itemName or not isAuctionable(id) then
-                -- skip uncached or non-auctionable items
-            else
+    local needed = restockTo - itemCount
 
+    for _, id in ipairs(group.itemIds) do
+        local itemName = C_Item.GetItemNameByID(id)
+
+        if itemName and isAuctionable(id) then
             local tier = C_TradeSkillUI.GetItemReagentQualityByItemInfo(id)
             local term = {
                 searchString = itemName,
@@ -59,18 +52,19 @@ local function buildAndSubmitList()
                 quantity = needed,
             }
 
-            if tier then
-                term.tier = tier
-            end
+            if tier then term.tier = tier end
 
             searchStrings[#searchStrings + 1] =
                 Auctionator.API.v1.ConvertToSearchString(CALLER_ID, term)
-
-            end -- itemName
         end
+    end
+end
 
-        end -- below threshold
-        end -- has items
+local function buildAndSubmitList()
+    local searchStrings = {}
+
+    for _, entry in ipairs(CL:GetSortedGroups()) do
+        addGroupSearchStrings(searchStrings, entry.group)
     end
 
     if #searchStrings == 0 then
@@ -80,9 +74,13 @@ local function buildAndSubmitList()
     end
 
     Auctionator.API.v1.CreateShoppingList(CALLER_ID, LIST_NAME, searchStrings)
-    CL:Print(string.format(
-        "Created Auctionator shopping list \"%s\" with %d items.",
-        LIST_NAME, #searchStrings))
+    CL:Print(
+        string.format(
+            'Created Auctionator shopping list "%s" with %d items.',
+            LIST_NAME,
+            #searchStrings
+        )
+    )
 end
 
 local function cacheAllItemData(callback)
@@ -91,6 +89,7 @@ local function cacheAllItemData(callback)
 
     for _, entry in ipairs(CL:GetSortedGroups()) do
         local group = entry.group
+
         if group.itemIds then
             for _, id in ipairs(group.itemIds) do
                 if not C_Item.GetItemNameByID(id) then
@@ -121,18 +120,16 @@ local function createShoppingList()
     cacheAllItemData(buildAndSubmitList)
 end
 
-
 -------------------------------------------------------------------------------
 --- Slash Command
 -------------------------------------------------------------------------------
 
 CL.cmds.buy = {
-    triggers = { 'buy', 'b' },
+    triggers = { "buy", "b" },
     name = "Buy",
     description = "Create an Auctionator shopping list for missing items.",
     func = createShoppingList,
 }
-
 
 -------------------------------------------------------------------------------
 --- Options Button
@@ -146,8 +143,11 @@ hooksecurefunc(CL, "OpenOptions", function()
     if not isAuctionatorAvailable() then return end
 
     buyButton = CL.UI.CreateStyledButton(
-        CL.optionsFrame, 290, 26,
-        "Add missing items to Auctionator Shopping List")
+        CL.optionsFrame,
+        290,
+        26,
+        "Add missing items to Auctionator Shopping List"
+    )
     buyButton:SetPoint("TOPLEFT", CL.optionsFrame, "BOTTOMLEFT", 0, -4)
     buyButton:SetScript("OnClick", createShoppingList)
 end)

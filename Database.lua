@@ -1,4 +1,4 @@
-local ADDON_NAME, CL = ...
+local _, CL = ...
 
 -------------------------------------------------------------------------------
 --- Database Config
@@ -29,7 +29,7 @@ CL.db.defaults = {
         name = "Weapon Enhancements",
         threshold = 10,
         restock = 20,
-        color = 'fd54c2',
+        color = "fd54c2",
     },
     combatPotion = {
         itemIds = {
@@ -47,7 +47,7 @@ CL.db.defaults = {
         name = "Combat Potions",
         threshold = 20,
         restock = 40,
-        color = 'e1ee43',
+        color = "e1ee43",
     },
     manaPotion = {
         itemIds = {
@@ -57,7 +57,7 @@ CL.db.defaults = {
         name = "Mana Potions",
         threshold = 20,
         restock = 40,
-        color = 'e1ee43',
+        color = "e1ee43",
     },
     healingPotion = {
         itemIds = {
@@ -67,7 +67,7 @@ CL.db.defaults = {
         name = "Health Potions",
         threshold = 20,
         restock = 40,
-        color = 'b51f00',
+        color = "b51f00",
     },
     invisbilityPotion = {
         itemIds = {
@@ -77,7 +77,7 @@ CL.db.defaults = {
         name = "Invisibility Potions",
         threshold = 10,
         restock = 20,
-        color = 'c6dbe1',
+        color = "c6dbe1",
     },
     masteryFlask = {
         itemIds = {
@@ -93,7 +93,7 @@ CL.db.defaults = {
         name = "Flasks",
         threshold = 5,
         restock = 10,
-        color = '#feb24a',
+        color = "#feb24a",
     },
     heartyFeast = {
         itemIds = {
@@ -107,7 +107,7 @@ CL.db.defaults = {
         name = "Feasts",
         threshold = 10,
         restock = 20,
-        color = 'ffb18d'
+        color = "ffb18d",
     },
     food = {
         itemIds = {
@@ -129,7 +129,7 @@ CL.db.defaults = {
         name = "Food",
         threshold = 10,
         restock = 40,
-        color = 'e27e5e'
+        color = "e27e5e",
     },
     heartyFood = {
         itemIds = {
@@ -158,7 +158,7 @@ CL.db.defaults = {
         name = "Hearty Food",
         threshold = 10,
         restock = 20,
-        color = 'e27e5e'
+        color = "e27e5e",
     },
     autoHammer = {
         itemIds = {
@@ -167,7 +167,7 @@ CL.db.defaults = {
         name = "Auto Hammers",
         threshold = 5,
         restock = 10,
-        color = 'f8b762',
+        color = "f8b762",
     },
     jumperCables = {
         itemIds = {
@@ -177,7 +177,7 @@ CL.db.defaults = {
         name = "Jumper Cables",
         threshold = 5,
         restock = 10,
-        color = 'ccf4ad',
+        color = "ccf4ad",
     },
     pausingPylons = {
         itemIds = {
@@ -186,7 +186,7 @@ CL.db.defaults = {
         name = "Pausing Pylons",
         threshold = 5,
         restock = 10,
-        color = '65ebe7',
+        color = "65ebe7",
     },
     augmentRune = {
         itemIds = {
@@ -195,21 +195,21 @@ CL.db.defaults = {
         name = "Augment Runes",
         threshold = 5,
         restock = 10,
-        color = 'ba009f',
+        color = "ba009f",
     },
 }
 
 CL.db.settingsDefaults = {
     enabled = true,
 
-    fontName     = "PTSansNarrow-Bold",
-    fontSize     = 30,
-    lineHeight   = 29,
+    fontName = "PTSansNarrow-Bold",
+    fontSize = 30,
+    lineHeight = 29,
     useFullNames = false,
 
     optionsScale = 1,
 
-    showInNeighborhood  = true,
-    showOnAHMount       = true,
+    showInNeighborhood = true,
+    showOnAHMount = true,
     showOutsideOfCities = false,
 }

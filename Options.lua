@@ -1,5 +1,4 @@
-local ADDON_NAME, CL = ...
-
+local _, CL = ...
 
 -------------------------------------------------------------------------------
 --- Options Panel
@@ -31,35 +30,33 @@ local dragState = {
 
 -- Item class filters: classID -> { name, icon }
 local ITEM_CLASS_FILTERS = {
-    { classID = 0,  name = "Consumable",         icon = 134830 },  -- INV_Potion_93 (red potion)
-    { classID = 7,  name = "Tradeskill",         icon = 132996 },  -- Trade_Engineering
-    { classID = 8,  name = "Item Enhancement",   icon = 135225 },  -- Spell_Holy_GreaterHeal (enchant scroll)
-    { classID = 2,  name = "Weapon",             icon = 135274 },  -- INV_Sword_04
-    { classID = 4,  name = "Armor",              icon = 132633 },  -- INV_Chest_Chain
-    { classID = 3,  name = "Gem",                icon = 134071 },  -- INV_Misc_Gem_02
-    { classID = 5,  name = "Reagent",            icon = 132599 },  -- INV_Misc_Dust_02
-    { classID = 15, name = "Miscellaneous",      icon = 134414 },  -- INV_Misc_Bag_10
-    { classID = 9,  name = "Recipe",             icon = 134939 },  -- INV_Scroll_06
-    { classID = 1,  name = "Container",          icon = 133633 },  -- INV_Misc_Bag_08
-    { classID = 12, name = "Quest",              icon = 132049 },  -- INV_Misc_Map02
+    { classID = 0, name = "Consumable", icon = 134830 }, -- INV_Potion_93 (red potion)
+    { classID = 7, name = "Tradeskill", icon = 132996 }, -- Trade_Engineering
+    { classID = 8, name = "Item Enhancement", icon = 135225 }, -- Spell_Holy_GreaterHeal (enchant scroll)
+    { classID = 2, name = "Weapon", icon = 135274 }, -- INV_Sword_04
+    { classID = 4, name = "Armor", icon = 132633 }, -- INV_Chest_Chain
+    { classID = 3, name = "Gem", icon = 134071 }, -- INV_Misc_Gem_02
+    { classID = 5, name = "Reagent", icon = 132599 }, -- INV_Misc_Dust_02
+    { classID = 15, name = "Miscellaneous", icon = 134414 }, -- INV_Misc_Bag_10
+    { classID = 9, name = "Recipe", icon = 134939 }, -- INV_Scroll_06
+    { classID = 1, name = "Container", icon = 133633 }, -- INV_Misc_Bag_08
+    { classID = 12, name = "Quest", icon = 132049 }, -- INV_Misc_Map02
 }
 
-local activeBagFilters = { [0] = true }  -- Default: Consumables only
+local activeBagFilters = { [0] = true } -- Default: Consumables only
 
 -------------------------------------------------------------------------------
 --- Delete Confirmation Dialog
 -------------------------------------------------------------------------------
 
 StaticPopupDialogs["CONSUMABLESLIST_DELETE_GROUP"] = {
-    text = "Are you sure you want to delete \"%s\"?",
+    text = 'Are you sure you want to delete "%s"?',
     button1 = "Delete",
     button2 = "Cancel",
-    OnAccept = function(self, groupKey)
+    OnAccept = function(_, groupKey)
         CL.db.itemGroups[groupKey] = nil
 
-        if selectedGroupKey == groupKey then
-            selectedGroupKey = nil
-        end
+        if selectedGroupKey == groupKey then selectedGroupKey = nil end
 
         CL:RefreshGroupList()
         CL:RefreshOptionsEditor()
@@ -72,10 +69,10 @@ StaticPopupDialogs["CONSUMABLESLIST_DELETE_GROUP"] = {
 }
 
 StaticPopupDialogs["CONSUMABLESLIST_REMOVE_ITEM"] = {
-    text = "Remove %s from group \"%s\"?",
+    text = 'Remove %s from group "%s"?',
     button1 = "Yes",
     button2 = "No",
-    OnAccept = function(self, data)
+    OnAccept = function(_, data)
         local group = CL.db.itemGroups[data.groupKey]
         if not group then return end
 
@@ -101,15 +98,11 @@ StaticPopupDialogs["CONSUMABLESLIST_REMOVE_ITEM"] = {
 -------------------------------------------------------------------------------
 
 local function getGroupDisplayName(group)
-    if group.name and group.name ~= "" then
-        return group.name
-    end
+    if group.name and group.name ~= "" then return group.name end
 
     if group.itemIds and group.itemIds[1] then
         local name = C_Item.GetItemNameByID(group.itemIds[1])
-        if name then
-            return name
-        end
+        if name then return name end
     end
 
     return "Unnamed Group"
@@ -123,10 +116,9 @@ end
 
 local function getNextOrder()
     local maxOrder = 0
+
     for _, group in pairs(CL.db.itemGroups) do
-        if (group.order or 0) > maxOrder then
-            maxOrder = group.order
-        end
+        if (group.order or 0) > maxOrder then maxOrder = group.order end
     end
 
     return maxOrder + 1
@@ -138,16 +130,14 @@ local function deleteGroup(key)
 
     local name = getGroupDisplayName(group)
     local popup = StaticPopup_Show("CONSUMABLESLIST_DELETE_GROUP", name)
-    if popup then
-        popup.data = key
-    end
+    if popup then popup.data = key end
 end
 
 -------------------------------------------------------------------------------
 --- Group List (Left Panel)
 -------------------------------------------------------------------------------
 
-local function clearGroupButtons(scrollChild)
+local function clearGroupButtons()
     for _, btn in ipairs(groupButtons) do
         btn:Hide()
         btn:SetParent(nil)
@@ -164,9 +154,7 @@ local function selectGroup(key)
 end
 
 local function getOrCreateDragGhost()
-    if dragState.ghost then
-        return dragState.ghost
-    end
+    if dragState.ghost then return dragState.ghost end
 
     local ghost = CreateFrame("Frame", nil, UIParent, "BackdropTemplate")
     ghost:SetSize(GROUP_LIST_WIDTH, GROUP_BUTTON_HEIGHT)
@@ -186,15 +174,24 @@ local function getOrCreateDragGhost()
         local x, y = GetCursorPosition()
         local scale = UIParent:GetEffectiveScale()
         self:ClearAllPoints()
-        self:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", x / scale - 8, y / scale + GROUP_BUTTON_HEIGHT / 2)
+        self:SetPoint(
+            "TOPLEFT",
+            UIParent,
+            "BOTTOMLEFT",
+            x / scale - 8,
+            y / scale + GROUP_BUTTON_HEIGHT / 2
+        )
 
         -- Highlight the row under the cursor
         local cx, cy = x / scale, y / scale
+
         for _, btnRow in ipairs(groupButtons) do
             if btnRow:IsShown() and btnRow:GetBottom() then
                 local isTarget = btnRow._groupKey ~= dragState.sourceKey
-                    and cx >= btnRow:GetLeft() and cx <= btnRow:GetRight()
-                    and cy >= btnRow:GetBottom() and cy <= btnRow:GetTop()
+                    and cx >= btnRow:GetLeft()
+                    and cx <= btnRow:GetRight()
+                    and cy >= btnRow:GetBottom()
+                    and cy <= btnRow:GetTop()
 
                 if isTarget then
                     btnRow._dropHighlight:Show()
@@ -269,9 +266,7 @@ local function finishDrag(droppedOnTarget)
 
     -- Clear all drop highlights before refreshing
     for _, btnRow in ipairs(groupButtons) do
-        if btnRow._dropHighlight then
-            btnRow._dropHighlight:Hide()
-        end
+        if btnRow._dropHighlight then btnRow._dropHighlight:Hide() end
     end
 
     dragState.active = false
@@ -286,7 +281,13 @@ local function createGroupButton(parent, index, key, group)
     local row = CreateFrame("Frame", nil, parent)
     local rowWidth = parent:GetWidth()
     row:SetSize(rowWidth, GROUP_BUTTON_HEIGHT)
-    row:SetPoint("TOPLEFT", parent, "TOPLEFT", 0, -(index - 1) * (GROUP_BUTTON_HEIGHT + 3))
+    row:SetPoint(
+        "TOPLEFT",
+        parent,
+        "TOPLEFT",
+        0,
+        -(index - 1) * (GROUP_BUTTON_HEIGHT + 3)
+    )
     row._groupKey = key
 
     -- Drop highlight (shown when dragging over this row)
@@ -316,9 +317,7 @@ local function createGroupButton(parent, index, key, group)
     end)
 
     handle:SetScript("OnLeave", function()
-        if not dragState.active then
-            handleTex:SetAlpha(0.4)
-        end
+        if not dragState.active then handleTex:SetAlpha(0.4) end
 
         GameTooltip:Hide()
     end)
@@ -340,7 +339,12 @@ local function createGroupButton(parent, index, key, group)
 
     -- Group select button (leaves room for handle on left and trash on right)
     local btnWidth = rowWidth - DRAG_HANDLE_WIDTH - TRASH_ICON_SIZE - 6
-    local btn = CL.UI.CreateStyledButton(row, btnWidth, GROUP_BUTTON_HEIGHT, getGroupDisplayName(group))
+    local btn = CL.UI.CreateStyledButton(
+        row,
+        btnWidth,
+        GROUP_BUTTON_HEIGHT,
+        getGroupDisplayName(group)
+    )
     btn:SetPoint("LEFT", handle, "RIGHT", 0, 0)
 
     if key == selectedGroupKey then
@@ -388,11 +392,13 @@ function CL:RefreshGroupList()
     if not CL.optionsFrame then return end
 
     local scrollChild = CL.optionsFrame.groupScrollChild
-    clearGroupButtons(scrollChild)
+    clearGroupButtons()
 
     local sorted = CL:GetSortedGroups()
+
     for index, entry in ipairs(sorted) do
-        local row = createGroupButton(scrollChild, index, entry.key, entry.group)
+        local row =
+            createGroupButton(scrollChild, index, entry.key, entry.group)
         groupButtons[#groupButtons + 1] = row
     end
 
@@ -415,7 +421,13 @@ end
 local function createItemRow(parent, index, itemId, groupKey)
     local row = CreateFrame("Frame", nil, parent, "BackdropTemplate")
     row:SetSize(parent:GetWidth(), ICON_SIZE)
-    row:SetPoint("TOPLEFT", parent, "TOPLEFT", 0, -(index - 1) * (ICON_SIZE + 3))
+    row:SetPoint(
+        "TOPLEFT",
+        parent,
+        "TOPLEFT",
+        0,
+        -(index - 1) * (ICON_SIZE + 3)
+    )
 
     row:SetBackdrop(CL.UI.BACKDROP_NO_BORDER)
     row:SetBackdropColor(0.12, 0.12, 0.12, 0.5)
@@ -426,9 +438,7 @@ local function createItemRow(parent, index, itemId, groupKey)
     icon:SetPoint("LEFT", row, "LEFT", 2, 0)
 
     local itemIcon = C_Item.GetItemIconByID(itemId)
-    if itemIcon then
-        icon:SetTexture(itemIcon)
-    end
+    if itemIcon then icon:SetTexture(itemIcon) end
 
     -- Item name text
     local nameText = row:CreateFontString(nil, "OVERLAY", "GameFontNormal")
@@ -438,16 +448,13 @@ local function createItemRow(parent, index, itemId, groupKey)
 
     if not itemName then
         local item = Item:CreateFromItemID(itemId)
+
         item:ContinueOnItemLoad(function()
             local loadedName = C_Item.GetItemNameByID(itemId)
-            if loadedName then
-                nameText:SetText(loadedName)
-            end
+            if loadedName then nameText:SetText(loadedName) end
 
             local loadedIcon = C_Item.GetItemIconByID(itemId)
-            if loadedIcon then
-                icon:SetTexture(loadedIcon)
-            end
+            if loadedIcon then icon:SetTexture(loadedIcon) end
         end)
     end
 
@@ -461,6 +468,7 @@ local function createItemRow(parent, index, itemId, groupKey)
     local removeBtn = CreateFrame("Button", nil, row, "UIPanelCloseButton")
     removeBtn:SetSize(22, 22)
     removeBtn:SetPoint("RIGHT", row, "RIGHT", 0, 0)
+
     removeBtn:SetScript("OnClick", function()
         local group = CL.db.itemGroups[groupKey]
         if not group then return end
@@ -479,6 +487,7 @@ local function createItemRow(parent, index, itemId, groupKey)
 
     -- Hover highlight
     row:EnableMouse(true)
+
     row:SetScript("OnEnter", function(self)
         self:SetBackdropColor(0.2, 0.2, 0.2, 0.7)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
@@ -523,6 +532,7 @@ function CL:RefreshOptionsEditor()
 
     -- Populate item list
     local itemsParent = editor.itemsScrollChild
+
     for i, itemId in ipairs(group.itemIds) do
         local row = createItemRow(itemsParent, i, itemId, selectedGroupKey)
         itemRows[#itemRows + 1] = row
@@ -547,9 +557,7 @@ end
 local function findItemGroup(itemId)
     for key, group in pairs(CL.db.itemGroups) do
         for _, id in ipairs(group.itemIds) do
-            if id == itemId then
-                return key
-            end
+            if id == itemId then return key end
         end
     end
 
@@ -592,9 +600,7 @@ local function addItemToSelectedGroup(itemId)
 
     if group.name == "New Group" or group.name == "Empty Group" then
         local itemName = C_Item.GetItemNameByID(itemId)
-        if itemName then
-            group.name = itemName
-        end
+        if itemName then group.name = itemName end
     end
 
     CL:RefreshGroupList()
@@ -617,16 +623,20 @@ function CL:RefreshBagPanel()
 
     for bag = 0, 4 do
         local numSlots = C_Container.GetContainerNumSlots(bag)
+
         for slot = 1, numSlots do
             local info = C_Container.GetContainerItemInfo(bag, slot)
+
             if info and info.itemID and not seenItems[info.itemID] then
                 seenItems[info.itemID] = true
 
                 -- Filter by item class
                 local passesFilter = true
                 local hasAnyFilter = next(activeBagFilters) ~= nil
+
                 if hasAnyFilter then
                     local classID = select(12, C_Item.GetItemInfo(info.itemID))
+
                     if classID == nil or not activeBagFilters[classID] then
                         passesFilter = false
                     end
@@ -638,9 +648,13 @@ function CL:RefreshBagPanel()
 
                     local btn = CreateFrame("Button", nil, bagParent)
                     btn:SetSize(ICON_SIZE, ICON_SIZE)
-                    btn:SetPoint("TOPLEFT", bagParent, "TOPLEFT",
+                    btn:SetPoint(
+                        "TOPLEFT",
+                        bagParent,
+                        "TOPLEFT",
                         col * (ICON_SIZE + ICON_PADDING),
-                        -(row * (ICON_SIZE + ICON_PADDING)))
+                        -(row * (ICON_SIZE + ICON_PADDING))
+                    )
 
                     local icon = btn:CreateTexture(nil, "ARTWORK")
                     icon:SetAllPoints()
@@ -665,7 +679,9 @@ function CL:RefreshBagPanel()
                         statusIcon:SetAtlas("transmog-icon-remove")
                     else
                         overlay:SetColorTexture(0, 0.6, 0, 0.35)
-                        statusIcon:SetTexture("Interface\\PaperDollInfoFrame\\Character-Plus")
+                        statusIcon:SetTexture(
+                            "Interface\\PaperDollInfoFrame\\Character-Plus"
+                        )
                         statusIcon:SetVertexColor(0, 1, 0)
                     end
 
@@ -674,12 +690,22 @@ function CL:RefreshBagPanel()
                             if owningGroup == selectedGroupKey then
                                 removeItemFromGroup(itemId, owningGroup)
                             else
-                                local itemName = C_Item.GetItemNameByID(itemId) or ("Item " .. itemId)
+                                local itemName = C_Item.GetItemNameByID(itemId)
+                                    or ("Item " .. itemId)
                                 local group = CL.db.itemGroups[owningGroup]
-                                local groupName = group and group.name or owningGroup
-                                local dialog = StaticPopup_Show("CONSUMABLESLIST_REMOVE_ITEM", itemName, groupName)
+                                local groupName = group and group.name
+                                    or owningGroup
+                                local dialog = StaticPopup_Show(
+                                    "CONSUMABLESLIST_REMOVE_ITEM",
+                                    itemName,
+                                    groupName
+                                )
+
                                 if dialog then
-                                    dialog.data = { itemId = itemId, groupKey = owningGroup }
+                                    dialog.data = {
+                                        itemId = itemId,
+                                        groupKey = owningGroup,
+                                    }
                                 end
                             end
                         else
@@ -692,16 +718,34 @@ function CL:RefreshBagPanel()
                         statusIcon:Show()
                         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
                         GameTooltip:SetBagItem(bag, slot)
+
                         if owningGroup then
                             local group = CL.db.itemGroups[owningGroup]
-                            local groupName = group and group.name or owningGroup
+                            local groupName = group and group.name
+                                or owningGroup
                             GameTooltip:AddLine(" ")
-                            GameTooltip:AddLine("In group: " .. groupName, 1, 0.5, 0.5)
-                            GameTooltip:AddLine("Click to remove", 0.8, 0.2, 0.2)
+                            GameTooltip:AddLine(
+                                "In group: " .. groupName,
+                                1,
+                                0.5,
+                                0.5
+                            )
+                            GameTooltip:AddLine(
+                                "Click to remove",
+                                0.8,
+                                0.2,
+                                0.2
+                            )
                         else
                             GameTooltip:AddLine(" ")
-                            GameTooltip:AddLine("Click to add to selected group", 0.2, 0.8, 0.2)
+                            GameTooltip:AddLine(
+                                "Click to add to selected group",
+                                0.2,
+                                0.8,
+                                0.2
+                            )
                         end
+
                         GameTooltip:Show()
                     end)
 
@@ -714,6 +758,7 @@ function CL:RefreshBagPanel()
                     bagButtons[#bagButtons + 1] = btn
 
                     col = col + 1
+
                     if col >= maxCols then
                         col = 0
                         row = row + 1
@@ -744,7 +789,13 @@ end
 
 local function buildEditor(parent, rightWidth, editorHeight)
     local editor = CreateFrame("Frame", nil, parent)
-    editor:SetPoint("TOPLEFT", parent, "TOPLEFT", GROUP_LIST_WIDTH + INSET_PADDING, 0)
+    editor:SetPoint(
+        "TOPLEFT",
+        parent,
+        "TOPLEFT",
+        GROUP_LIST_WIDTH + INSET_PADDING,
+        0
+    )
     editor:SetSize(rightWidth, editorHeight)
     editor:Hide()
 
@@ -755,18 +806,26 @@ local function buildEditor(parent, rightWidth, editorHeight)
     local colorBoxWidth = 90
     local colorSectionWidth = 50 + colorBoxWidth + 8 + colorSwatchSize
     local nameFieldX = 100
-    local nameBoxWidth = rightWidth - nameFieldX - colorSectionWidth - INSET_PADDING - 8
+    local nameBoxWidth = rightWidth
+        - nameFieldX
+        - colorSectionWidth
+        - INSET_PADDING
+        - 8
 
     CL.UI.CreateLabel(editor, "Display Name:", labelX, -5)
-    editor.nameBox = CL.UI.CreateStyledEditBox(editor, nameBoxWidth, nameFieldX, 0)
+    editor.nameBox =
+        CL.UI.CreateStyledEditBox(editor, nameBoxWidth, nameFieldX, 0)
+
     editor.nameBox:SetScript("OnEnterPressed", function(self)
         self:ClearFocus()
         local group = CL.db.itemGroups[selectedGroupKey]
         if not group then return end
 
         local text = self:GetText()
+
         if text == "" then
-            local firstItemName = group.itemIds[1] and C_Item.GetItemNameByID(group.itemIds[1])
+            local firstItemName = group.itemIds[1]
+                and C_Item.GetItemNameByID(group.itemIds[1])
             text = firstItemName or "Empty Group"
             self:SetText(text)
         end
@@ -778,19 +837,20 @@ local function buildEditor(parent, rightWidth, editorHeight)
 
     local colorLabelX = nameFieldX + nameBoxWidth + 8
     CL.UI.CreateLabel(editor, "Color:", colorLabelX, -5)
-    editor.colorBox = CL.UI.CreateStyledEditBox(editor, colorBoxWidth, colorLabelX + 50, 0)
+    editor.colorBox =
+        CL.UI.CreateStyledEditBox(editor, colorBoxWidth, colorLabelX + 50, 0)
     editor.colorBox:SetMaxLetters(6)
+
     editor.colorBox:HookScript("OnEditFocusGained", function(self)
         self:HighlightText()
     end)
+
     editor.colorBox:SetScript("OnTextChanged", function(self, userInput)
         if not userInput then return end
 
         local text = self:GetText()
         local cleaned = text:gsub("#", "")
-        if cleaned ~= text then
-            self:SetText(cleaned)
-        end
+        if cleaned ~= text then self:SetText(cleaned) end
     end)
 
     local swatchBtn = CreateFrame("Button", nil, editor, "BackdropTemplate")
@@ -825,10 +885,12 @@ local function buildEditor(parent, rightWidth, editorHeight)
         local info = {
             swatchFunc = function()
                 local newR, newG, newB = ColorPickerFrame:GetColorRGB()
-                local hex = string.format("%02x%02x%02x",
+                local hex = string.format(
+                    "%02x%02x%02x",
                     math.floor(newR * 255 + 0.5),
                     math.floor(newG * 255 + 0.5),
-                    math.floor(newB * 255 + 0.5))
+                    math.floor(newB * 255 + 0.5)
+                )
                 applyColor(editor, hex)
             end,
             cancelFunc = function()
@@ -846,9 +908,7 @@ local function buildEditor(parent, rightWidth, editorHeight)
     editor.colorBox:SetScript("OnEnterPressed", function(self)
         self:ClearFocus()
         local hex = self:GetText()
-        if #hex == 6 then
-            applyColor(editor, hex)
-        end
+        if #hex == 6 then applyColor(editor, hex) end
     end)
 
     -- Row 2: Threshold + Restock (side by side sliders)
@@ -859,18 +919,23 @@ local function buildEditor(parent, rightWidth, editorHeight)
 
     -- Threshold (left half)
     CL.UI.CreateLabel(editor, "Threshold:", labelX, -35)
-    editor.thresholdBox = CL.UI.CreateStyledEditBox(editor, sliderBoxWidth, sliderFieldX, -30)
+    editor.thresholdBox =
+        CL.UI.CreateStyledEditBox(editor, sliderBoxWidth, sliderFieldX, -30)
     editor.thresholdBox:SetNumeric(true)
 
-    local thresholdSlider = CreateFrame("Slider", nil, editor, "MinimalSliderTemplate")
-    thresholdSlider:SetSize(halfWidth - sliderFieldX - sliderBoxWidth - sliderPadding, 20)
+    local thresholdSlider =
+        CreateFrame("Slider", nil, editor, "MinimalSliderTemplate")
+    thresholdSlider:SetSize(
+        halfWidth - sliderFieldX - sliderBoxWidth - sliderPadding,
+        20
+    )
     thresholdSlider:SetPoint("LEFT", editor.thresholdBox, "RIGHT", 8, 0)
     thresholdSlider:SetMinMaxValues(0, 200)
     thresholdSlider:SetValueStep(1)
     thresholdSlider:SetObeyStepOnDrag(true)
     editor.thresholdSlider = thresholdSlider
 
-    thresholdSlider:SetScript("OnValueChanged", function(self, value)
+    thresholdSlider:SetScript("OnValueChanged", function(_, value)
         local val = math.floor(value + 0.5)
         editor.thresholdBox:SetText(tostring(val))
         local group = CL.db.itemGroups[selectedGroupKey]
@@ -894,20 +959,32 @@ local function buildEditor(parent, rightWidth, editorHeight)
     -- Restock (right half)
     local restockLabelX = halfWidth + 8
     CL.UI.CreateLabel(editor, "Restock:", restockLabelX, -35)
-    editor.restockBox = CL.UI.CreateStyledEditBox(editor, sliderBoxWidth,
-        restockLabelX + sliderFieldX, -30)
+    editor.restockBox = CL.UI.CreateStyledEditBox(
+        editor,
+        sliderBoxWidth,
+        restockLabelX + sliderFieldX,
+        -30
+    )
     editor.restockBox:SetNumeric(true)
 
-    local restockSlider = CreateFrame("Slider", nil, editor, "MinimalSliderTemplate")
-    restockSlider:SetSize(rightWidth - restockLabelX - sliderFieldX - sliderBoxWidth
-        - sliderPadding - INSET_PADDING, 20)
+    local restockSlider =
+        CreateFrame("Slider", nil, editor, "MinimalSliderTemplate")
+    restockSlider:SetSize(
+        rightWidth
+            - restockLabelX
+            - sliderFieldX
+            - sliderBoxWidth
+            - sliderPadding
+            - INSET_PADDING,
+        20
+    )
     restockSlider:SetPoint("LEFT", editor.restockBox, "RIGHT", 8, 0)
     restockSlider:SetMinMaxValues(0, 200)
     restockSlider:SetValueStep(1)
     restockSlider:SetObeyStepOnDrag(true)
     editor.restockSlider = restockSlider
 
-    restockSlider:SetScript("OnValueChanged", function(self, value)
+    restockSlider:SetScript("OnValueChanged", function(_, value)
         local val = math.floor(value + 0.5)
         editor.restockBox:SetText(tostring(val))
         local group = CL.db.itemGroups[selectedGroupKey]
@@ -934,15 +1011,22 @@ local function buildEditor(parent, rightWidth, editorHeight)
     local bottomControlsHeight = 36
     local itemsContainerHeight = editorHeight - itemsTop - bottomControlsHeight
 
-    local itemsContainer, itemsScroll, itemsChild = CL.UI.CreateScrollContainer(
-        editor, rightWidth, itemsContainerHeight, 0, -itemsTop)
+    local _, _, itemsChild = CL.UI.CreateScrollContainer(
+        editor,
+        rightWidth,
+        itemsContainerHeight,
+        0,
+        -itemsTop
+    )
     editor.itemsScrollChild = itemsChild
 
     -- Add by ID row
     local addRowY = -(itemsTop + itemsContainerHeight + 8)
     CL.UI.CreateLabel(editor, "Add Item by ID:", labelX, addRowY - 5)
-    editor.addIdBox = CL.UI.CreateStyledEditBox(editor, 100, nameFieldX, addRowY)
+    editor.addIdBox =
+        CL.UI.CreateStyledEditBox(editor, 100, nameFieldX, addRowY)
     editor.addIdBox:SetNumeric(true)
+
     editor.addIdBox:SetScript("OnEnterPressed", function(self)
         local itemId = self:GetNumber()
         if itemId <= 0 then return end
@@ -954,6 +1038,7 @@ local function buildEditor(parent, rightWidth, editorHeight)
 
     local addBtn = CL.UI.CreateStyledButton(editor, 50, 22, "Add")
     addBtn:SetPoint("LEFT", editor.addIdBox, "RIGHT", 6, 0)
+
     addBtn:SetScript("OnClick", function()
         local itemId = editor.addIdBox:GetNumber()
         if itemId <= 0 then return end
@@ -986,7 +1071,12 @@ local function buildOptionsFrame()
     if CL.optionsFrame then return end
 
     -- Main frame with dark backdrop
-    local frame = CreateFrame("Frame", "ConsumablesListOptionsFrame", UIParent, "BackdropTemplate")
+    local frame = CreateFrame(
+        "Frame",
+        "ConsumablesListOptionsFrame",
+        UIParent,
+        "BackdropTemplate"
+    )
     frame:SetSize(PANEL_WIDTH, PANEL_HEIGHT)
     frame:SetPoint("CENTER")
     frame:SetBackdrop(CL.UI.BACKDROP)
@@ -1010,7 +1100,13 @@ local function buildOptionsFrame()
 
     -- Title
     local title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-    title:SetPoint("TOPLEFT", frame, "TOPLEFT", INSET_PADDING + 2, -INSET_PADDING)
+    title:SetPoint(
+        "TOPLEFT",
+        frame,
+        "TOPLEFT",
+        INSET_PADDING + 2,
+        -INSET_PADDING
+    )
     title:SetText("Consumables List - Options")
     title:SetTextColor(unpack(CL.UI.GOLD))
 
@@ -1018,6 +1114,7 @@ local function buildOptionsFrame()
     local closeBtn = CreateFrame("Button", nil, frame, "UIPanelCloseButton")
     closeBtn:SetSize(24, 24)
     closeBtn:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -5, -5)
+
     closeBtn:SetScript("OnClick", function()
         frame:Hide()
     end)
@@ -1032,7 +1129,13 @@ local function buildOptionsFrame()
     -- Content area (below divider)
     local content = CreateFrame("Frame", nil, frame)
     content:SetPoint("TOPLEFT", frame, "TOPLEFT", INSET_PADDING, -42)
-    content:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -INSET_PADDING, INSET_PADDING)
+    content:SetPoint(
+        "BOTTOMRIGHT",
+        frame,
+        "BOTTOMRIGHT",
+        -INSET_PADDING,
+        INSET_PADDING
+    )
 
     local contentHeight = PANEL_HEIGHT - 42 - INSET_PADDING
     local contentWidth = PANEL_WIDTH - (INSET_PADDING * 2)
@@ -1043,9 +1146,14 @@ local function buildOptionsFrame()
     ---------------------------------------------------------------------------
     CL.UI.CreateLabel(content, "Item Groups", 2, -2)
 
-    local addGroupBtn = CL.UI.CreateStyledButton(content,
-        GROUP_LIST_WIDTH, GROUP_BUTTON_HEIGHT, "+ Add New Group")
+    local addGroupBtn = CL.UI.CreateStyledButton(
+        content,
+        GROUP_LIST_WIDTH,
+        GROUP_BUTTON_HEIGHT,
+        "+ Add New Group"
+    )
     addGroupBtn:SetPoint("TOPLEFT", content, "TOPLEFT", 0, -20)
+
     addGroupBtn:SetScript("OnClick", function()
         local key = generateGroupKey()
         CL.db.itemGroups[key] = {
@@ -1064,8 +1172,13 @@ local function buildOptionsFrame()
     local groupScrollTop = 50
     local groupContainerHeight = contentHeight - groupScrollTop
 
-    local groupContainer, groupScroll, groupChild = CL.UI.CreateScrollContainer(
-        content, GROUP_LIST_WIDTH, groupContainerHeight, 0, -groupScrollTop)
+    local _, _, groupChild = CL.UI.CreateScrollContainer(
+        content,
+        GROUP_LIST_WIDTH,
+        groupContainerHeight,
+        0,
+        -groupScrollTop
+    )
     frame.groupScrollChild = groupChild
 
     -- Vertical separator between left and right panels
@@ -1079,7 +1192,10 @@ local function buildOptionsFrame()
     -- Right panel: Editor (top) + Bag items (bottom)
     ---------------------------------------------------------------------------
     local bagLabelHeight = 28
-    local editorHeight = contentHeight - BAG_PANEL_HEIGHT - bagLabelHeight - INSET_PADDING
+    local editorHeight = contentHeight
+        - BAG_PANEL_HEIGHT
+        - bagLabelHeight
+        - INSET_PADDING
 
     -- Editor
     frame.editor = buildEditor(content, rightWidth, editorHeight)
@@ -1088,24 +1204,44 @@ local function buildOptionsFrame()
     local bagSectionTop = editorHeight + 8
     local hSep = content:CreateTexture(nil, "ARTWORK")
     hSep:SetHeight(2)
-    hSep:SetPoint("TOPLEFT", content, "TOPLEFT", GROUP_LIST_WIDTH + INSET_PADDING, -bagSectionTop)
+    hSep:SetPoint(
+        "TOPLEFT",
+        content,
+        "TOPLEFT",
+        GROUP_LIST_WIDTH + INSET_PADDING,
+        -bagSectionTop
+    )
     hSep:SetPoint("TOPRIGHT", content, "TOPRIGHT", 0, -bagSectionTop)
     hSep:SetColorTexture(0.2, 0.2, 0.2, 1)
 
     -- Bag items label and filter buttons
-    local bagLabel = CL.UI.CreateLabel(content, "Inventory (Click to add / remove from Group):",
-        GROUP_LIST_WIDTH + INSET_PADDING, -(bagSectionTop + 10))
+    CL.UI.CreateLabel(
+        content,
+        "Inventory (Click to add / remove from Group):",
+        GROUP_LIST_WIDTH + INSET_PADDING,
+        -(bagSectionTop + 10)
+    )
 
     local FILTER_BTN_SIZE = 24
     local FILTER_BTN_SPACING = 2
     local numFilters = #ITEM_CLASS_FILTERS
-    local totalFiltersWidth = numFilters * FILTER_BTN_SIZE + (numFilters - 1) * FILTER_BTN_SPACING
+    local totalFiltersWidth = numFilters * FILTER_BTN_SIZE
+        + (numFilters - 1) * FILTER_BTN_SPACING
+
     for i, filterInfo in ipairs(ITEM_CLASS_FILTERS) do
         local fbtn = CreateFrame("Button", nil, content, "BackdropTemplate")
         fbtn:SetSize(FILTER_BTN_SIZE, FILTER_BTN_SIZE)
-        fbtn:SetPoint("TOPRIGHT", content, "TOPRIGHT",
-            -(totalFiltersWidth - (i * (FILTER_BTN_SIZE + FILTER_BTN_SPACING)) + FILTER_BTN_SPACING),
-            -(bagSectionTop + 6))
+        fbtn:SetPoint(
+            "TOPRIGHT",
+            content,
+            "TOPRIGHT",
+            -(
+                    totalFiltersWidth
+                    - (i * (FILTER_BTN_SIZE + FILTER_BTN_SPACING))
+                    + FILTER_BTN_SPACING
+                ),
+            -(bagSectionTop + 6)
+        )
 
         fbtn:SetBackdrop(CL.UI.CONTAINER_BACKDROP)
 
@@ -1129,7 +1265,9 @@ local function buildOptionsFrame()
 
         fbtn:SetScript("OnEnter", function(self)
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-            local state = activeBagFilters[filterInfo.classID] and "|cff00ff00ON|r" or "|cffff0000OFF|r"
+            local state = activeBagFilters[filterInfo.classID]
+                    and "|cff00ff00ON|r"
+                or "|cffff0000OFF|r"
             GameTooltip:SetText(filterInfo.name .. " " .. state)
             GameTooltip:Show()
         end)
@@ -1145,9 +1283,13 @@ local function buildOptionsFrame()
     local bagContainerTop = bagSectionTop + bagLabelHeight
     local bagContainerHeight = contentHeight - bagContainerTop
 
-    local bagContainer, bagScroll, bagChild = CL.UI.CreateScrollContainer(
-        content, rightWidth, bagContainerHeight,
-        GROUP_LIST_WIDTH + INSET_PADDING, -bagContainerTop)
+    local _, _, bagChild = CL.UI.CreateScrollContainer(
+        content,
+        rightWidth,
+        bagContainerHeight,
+        GROUP_LIST_WIDTH + INSET_PADDING,
+        -bagContainerTop
+    )
     frame.bagScrollChild = bagChild
 
     -- Scale button (left side of frame)
@@ -1163,7 +1305,8 @@ local function buildOptionsFrame()
     scaleBtn:SetBackdropColor(0.08, 0.08, 0.08, 0.95)
     scaleBtn:SetBackdropBorderColor(unpack(CL.UI.BORDER_NORMAL))
 
-    local scaleBtnText = scaleBtn:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    local scaleBtnText =
+        scaleBtn:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     scaleBtnText:SetPoint("CENTER", scaleBtn, "CENTER", 0, 0)
 
     scaleBtn:SetScript("OnEnter", function(self)
@@ -1180,7 +1323,6 @@ local function buildOptionsFrame()
 
     -- Popup slider layout
     local POPUP_WIDTH = 44
-    local POPUP_PADDING_X = 12
     local POPUP_PADDING_Y = 24
     local POPUP_LABEL_GAP = 4
     local POPUP_HEIGHT = POPUP_SLIDER_HEIGHT + (POPUP_PADDING_Y * 2)
@@ -1198,7 +1340,8 @@ local function buildOptionsFrame()
     sliderTrack:SetPoint("CENTER", popupSlider, "CENTER", 0, 0)
     sliderTrack:SetColorTexture(0.4, 0.4, 0.4, 0.8)
 
-    local slider = CreateFrame("Slider", nil, popupSlider, "MinimalSliderTemplate")
+    local slider =
+        CreateFrame("Slider", nil, popupSlider, "MinimalSliderTemplate")
     slider:SetOrientation("VERTICAL")
     slider:SetSize(20, POPUP_SLIDER_HEIGHT)
     slider:SetPoint("CENTER", popupSlider, "CENTER", 0, 0)
@@ -1207,12 +1350,14 @@ local function buildOptionsFrame()
     slider:SetObeyStepOnDrag(true)
     slider:EnableMouse(false)
 
-    local popupLabel = popupSlider:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    local popupLabel =
+        popupSlider:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     popupLabel:SetPoint("BOTTOM", slider, "TOP", 0, POPUP_LABEL_GAP)
     popupLabel:SetText("Scale")
     popupLabel:SetTextColor(unpack(CL.UI.GOLD))
 
-    local popupValue = popupSlider:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    local popupValue =
+        popupSlider:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     popupValue:SetPoint("TOP", slider, "BOTTOM", 0, -POPUP_LABEL_GAP)
 
     local dragStartY = nil
@@ -1246,18 +1391,22 @@ local function buildOptionsFrame()
         popupSlider:Hide()
     end
 
-    scaleBtn:SetScript("OnMouseDown", function(self, button)
+    scaleBtn:SetScript("OnMouseDown", function(_, button)
         if button ~= "LeftButton" then return end
         GameTooltip:Hide()
 
         local mouseX, mouseY = GetCursorPosition()
         local uiScale = UIParent:GetEffectiveScale()
         dragStartY = mouseY / uiScale
-        local popupWidth = popupSlider:GetWidth()
 
         popupSlider:ClearAllPoints()
-        popupSlider:SetPoint("TOP", UIParent, "BOTTOMLEFT",
-            mouseX / uiScale, dragStartY + POPUP_HEIGHT / 2)
+        popupSlider:SetPoint(
+            "TOP",
+            UIParent,
+            "BOTTOMLEFT",
+            mouseX / uiScale,
+            dragStartY + POPUP_HEIGHT / 2
+        )
         popupSlider:Show()
 
         popupSlider:SetScript("OnUpdate", function()
@@ -1271,7 +1420,8 @@ local function buildOptionsFrame()
             cursorY = cursorY / UIParent:GetEffectiveScale()
             local delta = cursorY - dragStartY
 
-            local pixelsPerUnit = POPUP_SLIDER_HEIGHT * 2
+            local pixelsPerUnit = POPUP_SLIDER_HEIGHT
+                * 2
                 / (SCALE_MAX - SCALE_MIN)
             local valueDelta = delta / pixelsPerUnit
             local currentReal = fromSlider(slider:GetValue())
@@ -1285,7 +1435,7 @@ local function buildOptionsFrame()
         end)
     end)
 
-    slider:SetScript("OnValueChanged", function(self, value)
+    slider:SetScript("OnValueChanged", function(_, value)
         applyScale(math.floor(fromSlider(value) + 0.5))
     end)
 
@@ -1316,7 +1466,6 @@ function CL:OpenOptions()
     end
 end
 
-
 -------------------------------------------------------------------------------
 --- Settings Panel (WoW Settings API - Vertical Layout)
 -------------------------------------------------------------------------------
@@ -1324,6 +1473,7 @@ end
 local function GetFontOptions()
     local LSM = LibStub("LibSharedMedia-3.0")
     local container = Settings.CreateControlTextContainer()
+
     for _, fontName in ipairs(LSM:List("font")) do
         container:Add(fontName, fontName)
     end
@@ -1333,105 +1483,212 @@ end
 
 function CL:RegisterSettings()
     local settings = ConsumablesListDB.settings
-    local category, layout = Settings.RegisterVerticalLayoutCategory("Consumables List")
+    local category, layout =
+        Settings.RegisterVerticalLayoutCategory("Consumables List")
 
     -- Open Group Editor button
     local openEditorInitializer = CreateSettingsButtonInitializer(
-        "Group Editor", "Open", function() CL:OpenOptions() end,
-        "Open the item group editor (/cl o)", false
+        "Group Editor",
+        "Open",
+        function()
+            CL:OpenOptions()
+        end,
+        "Open the item group editor (/cl o)",
+        false
     )
+
     layout:AddInitializer(openEditorInitializer)
 
     layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("General"))
 
     -- Enable Addon
     local enabledSetting = Settings.RegisterAddOnSetting(
-        category, "enabled", "enabled", settings, "boolean",
-        "Enable Addon", CL.db.settingsDefaults.enabled
+        category,
+        "enabled",
+        "enabled",
+        settings,
+        "boolean",
+        "Enable Addon",
+        CL.db.settingsDefaults.enabled
     )
-    Settings.CreateCheckbox(category, enabledSetting, "Show or hide the consumables list HUD.")
-    Settings.SetOnValueChangedCallback("enabled", function(_, setting, newValue)
+    Settings.CreateCheckbox(
+        category,
+        enabledSetting,
+        "Show or hide the consumables list HUD."
+    )
+
+    Settings.SetOnValueChangedCallback("enabled", function()
         CL:HideOrShowUpdate(true)
     end)
 
     -- Always Use Full Names
     local fullNamesSetting = Settings.RegisterAddOnSetting(
-        category, "useFullNames", "useFullNames", settings, "boolean",
-        "Always Use Full Names", CL.db.settingsDefaults.useFullNames
+        category,
+        "useFullNames",
+        "useFullNames",
+        settings,
+        "boolean",
+        "Always Use Full Names",
+        CL.db.settingsDefaults.useFullNames
     )
-    Settings.CreateCheckbox(category, fullNamesSetting, "Show full item names instead of group nicknames.")
-    Settings.SetOnValueChangedCallback("useFullNames", function(_, setting, newValue)
-        CL.fullItemNames = newValue
-        CL:RebuildDisplay()
-    end)
+    Settings.CreateCheckbox(
+        category,
+        fullNamesSetting,
+        "Show full item names instead of group nicknames."
+    )
+
+    Settings.SetOnValueChangedCallback(
+        "useFullNames",
+        function(_, _setting, newValue)
+            CL.fullItemNames = newValue
+            CL:RebuildDisplay()
+        end
+    )
 
     layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Display"))
 
     -- Font dropdown
     local fontSetting = Settings.RegisterAddOnSetting(
-        category, "fontName", "fontName", settings, "string",
-        "Font", CL.db.settingsDefaults.fontName
+        category,
+        "fontName",
+        "fontName",
+        settings,
+        "string",
+        "Font",
+        CL.db.settingsDefaults.fontName
     )
-    Settings.CreateDropdown(category, fontSetting, GetFontOptions, "Select the font for the HUD text.")
-    Settings.SetOnValueChangedCallback("fontName", function(_, setting, newValue)
+    Settings.CreateDropdown(
+        category,
+        fontSetting,
+        GetFontOptions,
+        "Select the font for the HUD text."
+    )
+
+    Settings.SetOnValueChangedCallback("fontName", function()
         CL:ApplyDisplaySettings()
     end)
 
     -- Font Size slider
     local fontSizeSetting = Settings.RegisterAddOnSetting(
-        category, "fontSize", "fontSize", settings, "number",
-        "Font Size", CL.db.settingsDefaults.fontSize
+        category,
+        "fontSize",
+        "fontSize",
+        settings,
+        "number",
+        "Font Size",
+        CL.db.settingsDefaults.fontSize
     )
     local fontSizeOptions = Settings.CreateSliderOptions(12, 48, 1)
-    fontSizeOptions:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right,
-        function(value) return tostring(math.floor(value + 0.5)) end)
-    Settings.CreateSlider(category, fontSizeSetting, fontSizeOptions, "Set the font size for the HUD text.")
-    Settings.SetOnValueChangedCallback("fontSize", function(_, setting, newValue)
+
+    fontSizeOptions:SetLabelFormatter(
+        MinimalSliderWithSteppersMixin.Label.Right,
+        function(value)
+            return tostring(math.floor(value + 0.5))
+        end
+    )
+
+    Settings.CreateSlider(
+        category,
+        fontSizeSetting,
+        fontSizeOptions,
+        "Set the font size for the HUD text."
+    )
+
+    Settings.SetOnValueChangedCallback("fontSize", function()
         CL:ApplyDisplaySettings()
     end)
 
     -- Line Height slider
     local lineHeightSetting = Settings.RegisterAddOnSetting(
-        category, "lineHeight", "lineHeight", settings, "number",
-        "Line Height", CL.db.settingsDefaults.lineHeight
+        category,
+        "lineHeight",
+        "lineHeight",
+        settings,
+        "number",
+        "Line Height",
+        CL.db.settingsDefaults.lineHeight
     )
     local lineHeightOptions = Settings.CreateSliderOptions(14, 60, 1)
-    lineHeightOptions:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right,
-        function(value) return tostring(math.floor(value + 0.5)) end)
-    Settings.CreateSlider(category, lineHeightSetting, lineHeightOptions, "Set the row height for the HUD text.")
-    Settings.SetOnValueChangedCallback("lineHeight", function(_, setting, newValue)
+
+    lineHeightOptions:SetLabelFormatter(
+        MinimalSliderWithSteppersMixin.Label.Right,
+        function(value)
+            return tostring(math.floor(value + 0.5))
+        end
+    )
+
+    Settings.CreateSlider(
+        category,
+        lineHeightSetting,
+        lineHeightOptions,
+        "Set the row height for the HUD text."
+    )
+
+    Settings.SetOnValueChangedCallback("lineHeight", function()
         CL:ApplyDisplaySettings()
     end)
 
-    layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Visibility"))
+    layout:AddInitializer(
+        CreateSettingsListSectionHeaderInitializer("Visibility")
+    )
 
     -- Show outside of cities
     local outsideOfCitySetting = Settings.RegisterAddOnSetting(
-        category, "showOutsideOfCities", "showOutsideOfCities", settings, "boolean",
-        "Show Outside of Cities", CL.db.settingsDefaults.showOutsideOfCities
+        category,
+        "showOutsideOfCities",
+        "showOutsideOfCities",
+        settings,
+        "boolean",
+        "Show Outside of Cities",
+        CL.db.settingsDefaults.showOutsideOfCities
     )
-    Settings.CreateCheckbox(category, outsideOfCitySetting, "Show the list when outside of a city.")
-    Settings.SetOnValueChangedCallback("showOutsideOfCities", function(_, setting, newValue)
+    Settings.CreateCheckbox(
+        category,
+        outsideOfCitySetting,
+        "Show the list when outside of a city."
+    )
+
+    Settings.SetOnValueChangedCallback("showOutsideOfCities", function()
         CL:HideOrShowUpdate(true)
     end)
 
     -- Show in Neighborhood
     local neighborhoodSetting = Settings.RegisterAddOnSetting(
-        category, "showInNeighborhood", "showInNeighborhood", settings, "boolean",
-        "Show in Neighborhood", CL.db.settingsDefaults.showInNeighborhood
+        category,
+        "showInNeighborhood",
+        "showInNeighborhood",
+        settings,
+        "boolean",
+        "Show in Neighborhood",
+        CL.db.settingsDefaults.showInNeighborhood
     )
-    Settings.CreateCheckbox(category, neighborhoodSetting, "Show the list when inside a neighborhood instance.")
-    Settings.SetOnValueChangedCallback("showInNeighborhood", function(_, setting, newValue)
+    Settings.CreateCheckbox(
+        category,
+        neighborhoodSetting,
+        "Show the list when inside a neighborhood instance."
+    )
+
+    Settings.SetOnValueChangedCallback("showInNeighborhood", function()
         CL:HideOrShowUpdate(true)
     end)
 
     -- Show on AH Mount
     local ahMountSetting = Settings.RegisterAddOnSetting(
-        category, "showOnAHMount", "showOnAHMount", settings, "boolean",
-        "Show on AH Mount", CL.db.settingsDefaults.showOnAHMount
+        category,
+        "showOnAHMount",
+        "showOnAHMount",
+        settings,
+        "boolean",
+        "Show on AH Mount",
+        CL.db.settingsDefaults.showOnAHMount
     )
-    Settings.CreateCheckbox(category, ahMountSetting, "Show the list when mounted on a Brutosaur auction house mount.")
-    Settings.SetOnValueChangedCallback("showOnAHMount", function(_, setting, newValue)
+    Settings.CreateCheckbox(
+        category,
+        ahMountSetting,
+        "Show the list when mounted on a Brutosaur auction house mount."
+    )
+
+    Settings.SetOnValueChangedCallback("showOnAHMount", function()
         CL:HideOrShowUpdate(true)
     end)
 
